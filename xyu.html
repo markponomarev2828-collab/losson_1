@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark" data-lang="RU">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AURA PRIME 3.0 — Enterprise Digital & Spatial Operating System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Syne:wght@700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. CORE DESIGN SYSTEM & TRI-THEME ARCHITECTURE
+       ========================================================================== */
+    :root {
+      /* Dark Obsidian (Default) */
+      --bg-main: #030407;
+      --bg-secondary: #080910;
+      --bg-card: rgba(255, 255, 255, 0.025);
+      --bg-card-hover: rgba(255, 255, 255, 0.06);
+      --bg-glass: rgba(8, 9, 16, 0.85);
+      --bg-input: rgba(255, 255, 255, 0.04);
+      
+      --accent-primary: #6366f1;
+      --accent-secondary: #a855f7;
+      --accent-tertiary: #ec4899;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      
+      --accent-gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+      --accent-glow: radial-gradient(circle, rgba(168, 85, 247, 0.28) 0%, rgba(0,0,0,0) 70%);
+      
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      
+      --border-color: rgba(255, 255, 255, 0.08);
+      --border-highlight: rgba(168, 85, 247, 0.45);
+      
+      --radius-full: 9999px;
+      --radius-2xl: 32px;
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      
+      --font-heading: 'Syne', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-code: 'Fira Code', monospace;
+      
+      --transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      --shadow-portal: 0 30px 60px rgba(0, 0, 0, 0.7);
+    }
+
+    [data-theme="light"] {
+      --bg-main: #f1f5f9;
+      --bg-secondary: #ffffff;
+      --bg-card: rgba(0, 0, 0, 0.03);
+      --bg-card-hover: rgba(0, 0, 0, 0.07);
+      --bg-glass: rgba(255, 255, 255, 0.85);
+      --bg-input: rgba(0, 0, 0, 0.04);
+      
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      
+      --border-color: rgba(0, 0, 0, 0.09);
+      --border-highlight: rgba(168, 85, 247, 0.6);
+      --shadow-portal: 0 20px 40px rgba(0, 0, 0, 0.08);
+    }
+
+    [data-theme="cyber"] {
+      --bg-main: #050014;
+      --bg-secondary: #0d0029;
+      --bg-card: rgba(0, 240, 255, 0.04);
+      --bg-card-hover: rgba(255, 0, 128, 0.12);
+      --bg-glass: rgba(13, 0, 41, 0.9);
+      --bg-input: rgba(0, 240, 255, 0.08);
+      
+      --accent-primary: #00f0ff;
+      --accent-secondary: #ff0080;
+      --accent-tertiary: #ffe600;
+      --accent-gradient: linear-gradient(135deg, #00f0ff 0%, #ff0080 50%, #ffe600 100%);
+      --accent-glow: radial-gradient(circle, rgba(0, 240, 255, 0.35) 0%, rgba(0,0,0,0) 70%);
+      
+      --text-primary: #00f0ff;
+      --text-secondary: #ff77c6;
+      --text-muted: #8000ff;
+      
+      --border-color: rgba(0, 240, 255, 0.25);
+      --border-highlight: #ff0080;
+      --shadow-portal: 0 0 30px rgba(0, 240, 255, 0.4);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-main); }
+    ::-webkit-scrollbar-thumb { background: rgba(168, 85, 247, 0.3); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent-secondary); }
+
+    /* ==========================================================================
+       2. RESET & CANVAS BACKGROUND
+       ========================================================================== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      line-height: 1.6;
+      transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    #canvas-3d {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    .app-wrapper {
+      position: relative;
+      z-index: 1;
+    }
+
+    .container {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* Interactive Cursor Glow */
+    .cursor-glow {
+      position: fixed;
+      width: 400px;
+      height: 400px;
+      background: var(--accent-glow);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 9999;
+      transition: transform 0.04s ease;
+    }
+
+    /* ==========================================================================
+       3. TYPOGRAPHY & UI UTILITIES
+       ========================================================================== */
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--font-heading);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .text-gradient {
+      background: var(--accent-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 1.25rem;
+      background: rgba(168, 85, 247, 0.08);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      color: var(--accent-primary);
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1.5rem;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-tertiary);
+      box-shadow: 0 0 8px var(--accent-tertiary);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      background: var(--accent-gradient);
+      color: #ffffff;
+      border: none;
+      padding: 1rem 2.5rem;
+      border-radius: var(--radius-full);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+      box-shadow: 0 10px 30px rgba(168, 85, 247, 0.35);
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 18px 40px rgba(168, 85, 247, 0.55);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+      padding: 1rem 2.5rem;
+      border-radius: var(--radius-full);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: var(--transition);
+      text-decoration: none;
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-highlight);
+      transform: translateY(-4px);
+    }
+
+    /* ==========================================================================
+       4. GLOBAL NAVIGATION & CONTROL BAR
+       ========================================================================== */
+    .header {
+      position: sticky;
+      top: 20px;
+      z-index: 1000;
+      margin-bottom: 2rem;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-glass);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      padding: 0.7rem 1.5rem;
+      box-shadow: var(--shadow-portal);
+    }
+
+    .brand {
+      font-family: var(--font-heading);
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+    }
+
+    .brand-logo-icon {
+      width: 38px;
+      height: 38px;
+      background: var(--accent-gradient);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 900;
+      box-shadow: 0 0 15px var(--accent-secondary);
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 0.3rem;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 6px;
+      border-radius: var(--radius-full);
+      border: 1px solid var(--border-color);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 0.65rem 1.25rem;
+      border-radius: var(--radius-full);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover { color: var(--text-primary); }
+
+    .tab-btn.active {
+      background: var(--accent-gradient);
+      color: #ffffff;
+      box-shadow: 0 4px 20px rgba(168, 85, 247, 0.4);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 1.1rem;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-highlight);
+      transform: scale(1.08);
+    }
+
+    /* ==========================================================================
+       5. TAB SECTIONS SYSTEM
+       ========================================================================== */
+    .tab-content {
+      display: none;
+      opacity: 0;
+      transform: translateY(25px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      padding: 2rem 0 6rem;
+    }
+
+    .tab-content.active {
+      display: block;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       6. TAB 1: HERO & HOME PLATFORM
+       ========================================================================== */
+    .hero {
+      text-align: center;
+      padding: 4rem 0 3rem;
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    .hero-title {
+      font-size: 5.8rem;
+      line-height: 1.05;
+      letter-spacing: -3px;
+      margin-bottom: 1.8rem;
+    }
+
+    .hero-subtitle {
+      font-size: 1.35rem;
+      color: var(--text-secondary);
+      margin-bottom: 3rem;
+      line-height: 1.7;
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 1.25rem;
+      margin-bottom: 5rem;
+    }
+
+    .metrics-dashboard {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.8rem;
+      margin: 4rem 0;
+    }
+
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem 2rem;
+      text-align: left;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(15px);
+    }
+
+    .metric-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--accent-gradient);
+      opacity: 0;
+      transition: var(--transition);
+    }
+
+    .metric-card:hover {
+      border-color: var(--border-highlight);
+      background: var(--bg-card-hover);
+      transform: translateY(-8px);
+    }
+
+    .metric-card:hover::before { opacity: 1; }
+
+    .metric-val {
+      font-family: var(--font-heading);
+      font-size: 3.8rem;
+      font-weight: 900;
+      margin-bottom: 0.3rem;
+    }
+
+    .metric-label {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    /* Interactive 3D Configurator Preview */
+    .configurator-section {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-2xl);
+      padding: 4rem;
+      margin: 6rem 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .config-canvas-container {
+      width: 100%;
+      height: 400px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #product-3d-box {
+      width: 180px;
+      height: 180px;
+      background: var(--accent-gradient);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 0 50px rgba(168, 85, 247, 0.5);
+      transition: all 0.5s ease;
+      transform: rotateX(20deg) rotateY(30deg);
+    }
+
+    .config-options { display: flex; flex-direction: column; gap: 1.5rem; }
+
+    .option-group { display: flex; gap: 1rem; margin-top: 0.5rem; }
+
+    .opt-btn {
+      padding: 0.75rem 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .opt-btn.active {
+      border-color: var(--accent-secondary);
+      background: rgba(168, 85, 247, 0.2);
+    }
+
+    /* ==========================================================================
+       7. TAB 2: REAL-TIME DASHBOARD & ANALYTICS (CANVAS CHARTS)
+       ========================================================================== */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .dash-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+    }
+
+    .chart-container {
+      width: 100%;
+      height: 320px;
+      position: relative;
+      margin-top: 1.5rem;
+    }
+
+    canvas.chart-canvas {
+      width: 100%;
+      height: 100%;
+    }
+
+    .kpi-row {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .kpi-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       8. TAB 3: PORTFOLIO & FILTER SYSTEM & MODAL
+       ========================================================================== */
+    .portfolio-filters {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 0.6rem 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 600;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--accent-gradient);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .portfolio-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      transition: var(--transition);
+      cursor: pointer;
+      position: relative;
+    }
+
+    .project-card:hover {
+      border-color: var(--border-highlight);
+      transform: translateY(-10px);
+      box-shadow: var(--shadow-portal);
+    }
+
+    .project-img {
+      height: 260px;
+      background-size: cover;
+      background-position: center;
+      transition: var(--transition);
+    }
+
+    .project-card:hover .project-img { transform: scale(1.05); }
+
+    .p-img-1 { background-image: linear-gradient(135deg, #2e1065, #7c3aed); }
+    .p-img-2 { background-image: linear-gradient(135deg, #064e3b, #10b981); }
+    .p-img-3 { background-image: linear-gradient(135deg, #831843, #f43f5e); }
+    .p-img-4 { background-image: linear-gradient(135deg, #1e3a8a, #3b82f6); }
+    .p-img-5 { background-image: linear-gradient(135deg, #78350f, #d97706); }
+    .p-img-6 { background-image: linear-gradient(135deg, #312e81, #4c1d95); }
+
+    .project-info { padding: 2rem; }
+
+    /* ==========================================================================
+       9. TAB 4: AI ASSISTANT INTERFACE
+       ========================================================================== */
+    .ai-chat-wrapper {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-2xl);
+      max-width: 1000px;
+      margin: 0 auto;
+      height: 650px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .ai-chat-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: rgba(0,0,0,0.2);
+    }
+
+    .ai-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent-gradient);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+
+    .ai-messages {
+      flex: 1;
+      padding: 2rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .chat-msg {
+      max-width: 75%;
+      padding: 1.25rem 1.5rem;
+      border-radius: var(--radius-lg);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+
+    .chat-msg.ai {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      align-self: flex-start;
+      border-top-left-radius: 2px;
+    }
+
+    .chat-msg.user {
+      background: var(--accent-gradient);
+      color: #fff;
+      align-self: flex-end;
+      border-top-right-radius: 2px;
+    }
+
+    .ai-chat-input-bar {
+      padding: 1.25rem 2rem;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      gap: 1rem;
+      background: rgba(0,0,0,0.2);
+    }
+
+    .chat-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-full);
+      padding: 0.9rem 1.5rem;
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       10. TAB 5: KANBAN TASK MANAGER
+       ========================================================================== */
+    .kanban-board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      margin-top: 2rem;
+    }
+
+    .kanban-col {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 1.75rem;
+      min-height: 500px;
+    }
+
+    .kanban-col-header {
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .task-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+      cursor: grab;
+      transition: var(--transition);
+    }
+
+    .task-card:hover {
+      border-color: var(--border-highlight);
+      transform: translateY(-3px);
+    }
+
+    /* ==========================================================================
+       11. TAB 6 & 7: ADVANCED CALCULATOR & CONTACT
+       ========================================================================== */
+    .calc-container {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-2xl);
+      padding: 4rem;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .range-group { margin-bottom: 2rem; }
+
+    .range-group label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+
+    .custom-range {
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--border-color);
+      outline: none;
+      accent-color: var(--accent-secondary);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 4rem;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-2xl);
+      padding: 4rem;
+    }
+
+    .form-field { margin-bottom: 1.5rem; }
+
+    .form-field label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .input-control {
+      width: 100%;
+      padding: 1rem 1.25rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+
+    /* ==========================================================================
+       12. MODAL & FOOTER
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(20px);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-2xl);
+      max-width: 850px;
+      width: 100%;
+      padding: 3.5rem;
+      position: relative;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 2rem;
+      right: 2rem;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 1.8rem;
+      cursor: pointer;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border-color);
+      padding: 6rem 0 3rem;
+      margin-top: 8rem;
+      background: var(--bg-secondary);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr);
+      gap: 4rem;
+      margin-bottom: 5rem;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid var(--border-color);
+      padding-top: 2rem;
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+      .hero-title { font-size: 4rem; }
+      .metrics-dashboard, .portfolio-grid, .kanban-board { grid-template-columns: repeat(2, 1fr); }
+      .dashboard-grid, .configurator-section, .contact-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .nav-bar { flex-direction: column; gap: 1rem; border-radius: var(--radius-xl); }
+      .tabs-nav { width: 100%; overflow-x: auto; }
+      .hero-title { font-size: 2.8rem; }
+      .metrics-dashboard, .portfolio-grid, .kanban-board { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Interactive Background Canvas Engine -->
+  <canvas id="canvas-3d"></canvas>
+
+  <!-- Interactive Glow Cursor -->
+  <div class="cursor-glow" id="cursor-glow"></div>
+
+  <div class="app-wrapper">
+
+    <!-- GLOBAL HEADER NAVIGATION -->
+    <header class="header">
+      <div class="container">
+        <nav class="nav-bar">
+          <div class="brand" onclick="switchTab(null, 'home')">
+            <div class="brand-logo-icon">A</div>
+            <span>AURA<span class="text-gradient">.3X</span></span>
+          </div>
+          
+          <div class="tabs-nav">
+            <button class="tab-btn active" onclick="switchTab(event, 'home')" data-i18n="nav_home">Главная</button>
+            <button class="tab-btn" onclick="switchTab(event, 'dashboard')" data-i18n="nav_dash">Дашборд</button>
+            <button class="tab-btn" onclick="switchTab(event, 'portfolio')" data-i18n="nav_portfolio">Портфолио</button>
+            <button class="tab-btn" onclick="switchTab(event, 'ai')" data-i18n="nav_ai">AI Ассистент</button>
+            <button class="tab-btn" onclick="switchTab(event, 'kanban')" data-i18n="nav_tasks">Задачи</button>
+            <button class="tab-btn" onclick="switchTab(event, 'calc')" data-i18n="nav_calc">Калькулятор</button>
+            <button class="tab-btn" onclick="switchTab(event, 'contact')" data-i18n="nav_contact">Контакты</button>
+          </div>
+
+          <div class="nav-controls">
+            <button class="icon-btn" onclick="rotateTheme()" title="Сменить тему">◐</button>
+            <button class="icon-btn" onclick="rotateLanguage()" id="lang-btn">RU</button>
+            <button class="btn-primary" onclick="switchTab(null, 'contact')" data-i18n="btn_start">Старт</button>
+          </div>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+
+      <!-- =================================================================== -->
+      <!-- TAB 1: HOME & 3D CONFIGURATOR -->
+      <!-- =================================================================== -->
+      <section id="home" class="tab-content active">
+        <div class="hero">
+          <span class="badge">
+            <span class="badge-dot"></span> Next-Gen Enterprise Platform
+          </span>
+          <h1 class="hero-title">Будущее <span class="text-gradient">цифровых систем</span> и веб-технологий</h1>
+          <p class="hero-subtitle">Проектируем высоконагруженные экосистемы, интерактивные 3D-графические интерфейсы и ИИ-платформы с масштабируемостью уровня Enterprise.</p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="switchTab(null, 'portfolio')" data-i18n="hero_btn1">Исследовать проекты</button>
+            <button class="btn-secondary" onclick="switchTab(null, 'dashboard')" data-i18n="hero_btn2">Открыть Дашборд</button>
+          </div>
+        </div>
+
+        <div class="metrics-dashboard">
+          <div class="metric-card">
+            <div class="metric-val text-gradient" id="count-1">0</div>
+            <div class="metric-label">Завершенных проектов</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val text-gradient" id="count-2">0</div>
+            <div class="metric-label">Awwwards & FWA Наград</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val text-gradient" id="count-3">0</div>
+            <div class="metric-label">Запросов/сек (RPS)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val text-gradient" id="count-4">0</div>
+            <div class="metric-label">Довольных клиентов</div>
+          </div>
+        </div>
+
+        <!-- 3D Interactive Product Configurator -->
+        <div class="configurator-section">
+          <div>
+            <span class="badge">Интерактив</span>
+            <h2 style="font-size: 2.8rem; margin-bottom: 1rem;">3D Конфигуратор интерфейса</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem;">Настраивайте визуальные параметры графического ядра системы в реальном времени.</p>
+            
+            <div class="config-options">
+              <div>
+                <label style="font-weight:700;">Цветовая гамма ядра:</label>
+                <div class="option-group">
+                  <button class="opt-btn active" onclick="setBoxColor('linear-gradient(135deg, #6366f1, #a855f7)')">Violet</button>
+                  <button class="opt-btn" onclick="setBoxColor('linear-gradient(135deg, #00f0ff, #ff0080)')">Cyber</button>
+                  <button class="opt-btn" onclick="setBoxColor('linear-gradient(135deg, #10b981, #06b6d4)')">Emerald</button>
+                </div>
+              </div>
+
+              <div>
+                <label style="font-weight:700;">Геометрия скругления:</label>
+                <div class="option-group">
+                  <button class="opt-btn" onclick="setBoxRadius('0px')">Square</button>
+                  <button class="opt-btn active" onclick="setBoxRadius('24px')">Smooth</button>
+                  <button class="opt-btn" onclick="setBoxRadius('50%')">Sphere</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="config-canvas-container">
+            <div id="product-3d-box"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 2: REAL-TIME DASHBOARD & CANVAS CHARTS -->
+      <!-- =================================================================== -->
+      <section id="dashboard" class="tab-content">
+        <div style="margin-bottom: 2.5rem;">
+          <span class="badge">Аналитика</span>
+          <h2 style="font-size: 3rem;">Системный дашборд в реальном времени</h2>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="dash-card">
+            <h3 style="font-size: 1.5rem;">Динамика трафика и производительности</h3>
+            <div class="chart-container">
+              <canvas id="line-chart" class="chart-canvas"></canvas>
+            </div>
+          </div>
+
+          <div class="dash-card">
+            <h3 style="font-size: 1.5rem; margin-bottom: 1.5rem;">Ключевые метрики (KPI)</h3>
+            <div class="kpi-row">
+              <div class="kpi-item">
+                <div>
+                  <div style="color:var(--text-secondary); font-size:0.85rem;">Среднее время отклика</div>
+                  <strong style="font-size:1.4rem;">14.2 ms</strong>
+                </div>
+                <span style="color: var(--accent-emerald); font-weight:700;">-18%</span>
+              </div>
+              <div class="kpi-item">
+                <div>
+                  <div style="color:var(--text-secondary); font-size:0.85rem;">Конверсия платформы</div>
+                  <strong style="font-size:1.4rem;">4.85%</strong>
+                </div>
+                <span style="color: var(--accent-emerald); font-weight:700;">+24%</span>
+              </div>
+              <div class="kpi-item">
+                <div>
+                  <div style="color:var(--text-secondary); font-size:0.85rem;">Нагрузка на серверы</div>
+                  <strong style="font-size:1.4rem;">32.1%</strong>
+                </div>
+                <span style="color: var(--accent-cyan); font-weight:700;">Стабильно</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 3: PORTFOLIO WITH ADVANCED FILTERS -->
+      <!-- =================================================================== -->
+      <section id="portfolio" class="tab-content">
+        <div style="margin-bottom: 2.5rem;">
+          <span class="badge">Кейсы</span>
+          <h2 style="font-size: 3rem;">Галерея инноваций</h2>
+        </div>
+
+        <div class="portfolio-filters">
+          <button class="filter-btn active" onclick="filterPortfolio('all')">Все проекты</button>
+          <button class="filter-btn" onclick="filterPortfolio('fintech')">Fintech</button>
+          <button class="filter-btn" onclick="filterPortfolio('ai')">AI & Data</button>
+          <button class="filter-btn" onclick="filterPortfolio('3d')">3D & WebGL</button>
+        </div>
+
+        <div class="portfolio-grid" id="portfolio-grid">
+          <div class="project-card" data-cat="fintech" onclick="showModal('Krypton Bank', 'Fintech', 'Глобальная банковская система с модулями P2P обмена.')">
+            <div class="project-img p-img-1"></div>
+            <div class="project-info">
+              <span style="color:var(--accent-secondary); font-size:0.8rem; font-weight:700;">FINTECH</span>
+              <h3 style="font-size:1.5rem; margin:0.4rem 0;">Krypton Neobank</h3>
+              <p style="color:var(--text-secondary); font-size:0.9rem;">Банковский интерфейс с трекингом транзакций в реальном времени.</p>
+            </div>
+          </div>
+
+          <div class="project-card" data-cat="ai" onclick="showModal('Neural Vision', 'AI & Data', 'Система компьютерного зрения для автоматизации складов.')">
+            <div class="project-img p-img-2"></div>
+            <div class="project-info">
+              <span style="color:var(--accent-secondary); font-size:0.8rem; font-weight:700;">AI & DATA</span>
+              <h3 style="font-size:1.5rem; margin:0.4rem 0;">Neural Vision</h3>
+              <p style="color:var(--text-secondary); font-size:0.9rem;">ИИ-анализ потока видеоданных промышленного назначения.</p>
+            </div>
+          </div>
+
+          <div class="project-card" data-cat="3d" onclick="showModal('MetaVerse Mall', '3D & WebGL', '3D пространственная торговая платформа в браузере.')">
+            <div class="project-img p-img-3"></div>
+            <div class="project-info">
+              <span style="color:var(--accent-secondary); font-size:0.8rem; font-weight:700;">3D & WEBGL</span>
+              <h3 style="font-size:1.5rem; margin:0.4rem 0;">MetaVerse Mall</h3>
+              <p style="color:var(--text-secondary); font-size:0.9rem;">Интерактивное виртуальное пространство с реалистичным освещением.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 4: AI ASSISTANT CHAT INTERFACE -->
+      <!-- =================================================================== -->
+      <section id="ai" class="tab-content">
+        <div style="text-align: center; margin-bottom: 2rem;">
+          <span class="badge">AI Core</span>
+          <h2 style="font-size: 3rem;">Интеллектуальный ассистент AURA</h2>
+        </div>
+
+        <div class="ai-chat-wrapper">
+          <div class="ai-chat-header">
+            <div class="ai-avatar">AI</div>
+            <div>
+              <strong style="display:block;">AURA Brain v3.0</strong>
+              <span style="color:var(--accent-emerald); font-size:0.8rem;">● Онлайн | Модель готова</span>
+            </div>
+          </div>
+
+          <div class="ai-messages" id="ai-messages">
+            <div class="chat-msg ai">
+              Здравствуйте! Я ваш цифровой ассистент. Могу рассчитать смету вашего проекта, подсказать архитектуру или рассказать о наших технологиях. Чем могу помочь?
+            </div>
+          </div>
+
+          <form class="ai-chat-input-bar" onsubmit="sendAiMessage(event)">
+            <input type="text" class="chat-input" id="ai-input" placeholder="Задайте вопрос нейросети..." required>
+            <button type="submit" class="btn-primary" style="padding: 0.9rem 1.8rem;">Отправить</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 5: KANBAN TASK MANAGER -->
+      <!-- =================================================================== -->
+      <section id="kanban" class="tab-content">
+        <div style="margin-bottom: 2.5rem;">
+          <span class="badge">Управление</span>
+          <h2 style="font-size: 3rem;">Менеджер задач проекта</h2>
+        </div>
+
+        <div class="kanban-board">
+          <div class="kanban-col">
+            <div class="kanban-col-header">
+              <span>Backlog</span>
+              <span class="badge" style="margin:0;">2</span>
+            </div>
+            <div class="task-card">
+              <strong>Интеграция Stripe API</strong>
+              <p style="color:var(--text-secondary); font-size:0.85rem; margin-top:0.5rem;">Подключение мультивалютного эквайринга.</p>
+            </div>
+            <div class="task-card">
+              <strong>Рефакторинг WebGL шейдеров</strong>
+              <p style="color:var(--text-secondary); font-size:0.85rem; margin-top:0.5rem;">Оптимизация производительности на мобильных устройствах.</p>
+            </div>
+          </div>
+
+          <div class="kanban-col">
+            <div class="kanban-col-header">
+              <span>In Progress</span>
+              <span class="badge" style="margin:0;">1</span>
+            </div>
+            <div class="task-card" style="border-left: 3px solid var(--accent-primary);">
+              <strong>UX/UI Дизайн-система 3.0</strong>
+              <p style="color:var(--text-secondary); font-size:0.85rem; margin-top:0.5rem;">Подготовка токенов и компонентов Figma.</p>
+            </div>
+          </div>
+
+          <div class="kanban-col">
+            <div class="kanban-col-header">
+              <span>Completed</span>
+              <span class="badge" style="margin:0;">1</span>
+            </div>
+            <div class="task-card" style="border-left: 3px solid var(--accent-emerald);">
+              <strong>Запуск Сервера Аналитики</strong>
+              <p style="color:var(--text-secondary); font-size:0.85rem; margin-top:0.5rem;">Успешное развертывание в кластере Kubernetes.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 6: ROI & ESTIMATE CALCULATOR -->
+      <!-- =================================================================== -->
+      <section id="calc" class="tab-content">
+        <div class="calc-container">
+          <span class="badge">Калькулятор</span>
+          <h2 style="font-size: 2.8rem; margin-bottom: 2rem;">Расчет инвестиций и окупаемости</h2>
+
+          <div class="range-group">
+            <label>
+              <span>Размер команды разработки:</span>
+              <span id="devs-val" class="text-gradient">4 инженера</span>
+            </label>
+            <input type="range" class="custom-range" min="1" max="15" value="4" id="devs-range" oninput="recalcVal()">
+          </div>
+
+          <div class="range-group">
+            <label>
+              <span>Длительность проекта (месяцев):</span>
+              <span id="months-val" class="text-gradient">3 месяца</span>
+            </label>
+            <input type="range" class="custom-range" min="1" max="12" value="3" id="months-range" oninput="recalcVal()">
+          </div>
+
+          <div style="text-align:center; background: var(--bg-card); padding:2.5rem; border-radius:var(--radius-xl); border:1px solid var(--border-color); margin-top:3rem;">
+            <div style="color:var(--text-secondary);">Итоговая смета реализации:</div>
+            <div style="font-size: 4rem; font-weight: 900;" class="text-gradient" id="total-price">$24,000</div>
+            <button class="btn-primary" style="margin-top:1.5rem;" onclick="switchTab(null, 'contact')">Забронировать слот</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================================================================== -->
+      <!-- TAB 7: CONTACT FORM -->
+      <!-- =================================================================== -->
+      <section id="contact" class="tab-content">
+        <div class="contact-grid">
+          <div>
+            <span class="badge">Связь</span>
+            <h2 style="font-size: 3rem; margin-bottom: 1.5rem;">Запустим ваш проект вместе</h2>
+            <p style="color:var(--text-secondary); margin-bottom: 2rem;">Оставьте заявку и наша техническая команда подготовит детальный аудит и КП в течение 24 часов.</p>
+            <p><strong>Email:</strong> prime@aura-os.io</p>
+            <p><strong>HQ:</strong> Zurich / Singapore / San Francisco</p>
+          </div>
+
+          <form onsubmit="handleFormSubmit(event)">
+            <div class="form-field">
+              <label>Ваше имя *</label>
+              <input type="text" class="input-control" required placeholder="Александр">
+            </div>
+            <div class="form-field">
+              <label>Корпоративный Email *</label>
+              <input type="email" class="input-control" required placeholder="alex@enterprise.com">
+            </div>
+            <div class="form-field">
+              <label>Описание задачи</label>
+              <textarea class="input-control" style="min-height: 120px;" placeholder="Детали проекта..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Отправить запрос</button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- PROJECT MODAL VIEW -->
+    <div class="modal-overlay" id="modal">
+      <div class="modal-card">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <h2 id="modal-title" style="font-size: 2.5rem;">Название</h2>
+        <span class="badge" id="modal-tag" style="margin: 1rem 0;">Tag</span>
+        <p id="modal-desc" style="color: var(--text-secondary); font-size: 1.1rem; line-height: 1.7; margin-bottom: 2rem;">Описание...</p>
+        <button class="btn-primary" onclick="closeModal()">Закрыть кейс</button>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div>
+            <div class="brand"><div class="brand-logo-icon">A</div> AURA.3X</div>
+            <p style="color:var(--text-secondary); margin-top:1.5rem;">Флагманская платформа веб-инженерии нового поколения.</p>
+          </div>
+          <div>
+            <h4>Навигация</h4>
+            <p><a href="#" onclick="switchTab(null, 'home')" style="color:var(--text-secondary); text-decoration:none;">Главная</a></p>
+            <p><a href="#" onclick="switchTab(null, 'portfolio')" style="color:var(--text-secondary); text-decoration:none;">Портфолио</a></p>
+          </div>
+          <div>
+            <h4>Инструменты</h4>
+            <p><a href="#" onclick="switchTab(null, 'dashboard')" style="color:var(--text-secondary); text-decoration:none;">Дашборд</a></p>
+            <p><a href="#" onclick="switchTab(null, 'ai')" style="color:var(--text-secondary); text-decoration:none;">AI Чат</a></p>
+          </div>
+          <div>
+            <h4>Экосистема</h4>
+            <p style="color:var(--text-secondary);">GitHub</p>
+            <p style="color:var(--text-secondary);">Docker Hub</p>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <div>© 2026 AURA PRIME OS. All rights reserved.</div>
+          <div>Powered by Enterprise Web Engine 3.0</div>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- JavaScript Engine -->
+  <script>
+    /* ==========================================================================
+       1. CANVAS 3D PARTICLES SYSTEM
+       ========================================================================== */
+    const canvas = document.getElementById('canvas-3d');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let mouse = { x: null, y: null, radius: 150 };
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 3 + 1;
+        this.vx = (Math.random() - 0.5) * 1.2;
+        this.vy = (Math.random() - 0.5) * 1.2;
+      }
+
+      draw() {
+        ctx.fillStyle = 'rgba(168, 85, 247, 0.6)';
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+
+        if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+        if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+
+        // Mouse interaction
+        let dx = mouse.x - this.x;
+        let dy = mouse.y - this.y;
+        let distance = Math.sqrt(dx * dx + dy * dy);
+        if (distance < mouse.radius) {
+          this.x -= dx * 0.03;
+          this.y -= dy * 0.03;
+        }
+      }
+    }
+
+    function initParticles() {
+      particles = [];
+      const count = Math.floor((canvas.width * canvas.height) / 15000);
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+      }
+    }
+    initParticles();
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+
+        for (let j = i; j < particles.length; j++) {
+          let dx = particles[i].x - particles[j].x;
+          let dy = particles[i].y - particles[j].y;
+          let dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < 120) {
+            ctx.strokeStyle = `rgba(168, 85, 247, ${1 - dist / 120})`;
+            ctx.lineWidth = 0.5;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    /* ==========================================================================
+       2. TAB SWITCHING ENGINE
+       ========================================================================== */
+    function switchTab(evt, tabId) {
+      const contents = document.getElementsByClassName("tab-content");
+      for (let c of contents) c.classList.remove("active");
+
+      const btns = document.getElementsByClassName("tab-btn");
+      for (let b of btns) b.classList.remove("active");
+
+      const target = document.getElementById(tabId);
+      if (target) target.classList.add("active");
+
+      if (evt) {
+        evt.currentTarget.classList.add("active");
+      } else {
+        for (let b of btns) {
+          if (b.getAttribute("onclick") && b.getAttribute("onclick").includes(tabId)) {
+            b.classList.add("active");
+            break;
+          }
+        }
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (tabId === 'dashboard') renderCharts();
+    }
+
+    /* ==========================================================================
+       3. INTERACTIVE CURSOR & THEME ROTATOR
+       ========================================================================== */
+    const cursor = document.getElementById('cursor-glow');
+    document.addEventListener('mousemove', (e) => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+    });
+
+    const themes = ['dark', 'light', 'cyber'];
+    let currentThemeIdx = 0;
+
+    function rotateTheme() {
+      currentThemeIdx = (currentThemeIdx + 1) % themes.length;
+      document.documentElement.setAttribute('data-theme', themes[currentThemeIdx]);
+    }
+
+    /* ==========================================================================
+       4. NUMBER ANIMATOR FOR METRICS
+       ========================================================================== */
+    function animateCounters() {
+      const targets = [
+        { id: 'count-1', target: 350 },
+        { id: 'count-2', target: 48 },
+        { id: 'count-3', target: 12000 },
+        { id: 'count-4', target: 99 }
+      ];
+
+      targets.forEach(item => {
+        let current = 0;
+        const elem = document.getElementById(item.id);
+        const step = Math.ceil(item.target / 60);
+        const timer = setInterval(() => {
+          current += step;
+          if (current >= item.target) {
+            elem.innerText = item.target.toLocaleString() + (item.id === 'count-4' ? '%' : '+');
+            clearInterval(timer);
+          } else {
+            elem.innerText = current.toLocaleString();
+          }
+        }, 30);
+      });
+    }
+    animateCounters();
+
+    /* ==========================================================================
+       5. 3D CONFIGURATOR CONTROLS
+       ========================================================================== */
+    const box = document.getElementById('product-3d-box');
+
+    function setBoxColor(gradient) {
+      box.style.background = gradient;
+    }
+
+    function setBoxRadius(radius) {
+      box.style.borderRadius = radius;
+    }
+
+    /* ==========================================================================
+       6. DASHBOARD CANVAS CHART RENDERING
+       ========================================================================== */
+    function renderCharts() {
+      const chartCanvas = document.getElementById('line-chart');
+      if (!chartCanvas) return;
+      const cCtx = chartCanvas.getContext('2d');
+      
+      chartCanvas.width = chartCanvas.parentElement.clientWidth;
+      chartCanvas.height = chartCanvas.parentElement.clientHeight;
+
+      const dataPoints = [40, 65, 55, 80, 95, 85, 110, 130, 125, 160];
+      const stepX = chartCanvas.width / (dataPoints.length - 1);
+      const maxY = Math.max(...dataPoints);
+
+      cCtx.clearRect(0, 0, chartCanvas.width, chartCanvas.height);
+
+      // Draw Gradient Line
+      cCtx.beginPath();
+      cCtx.moveTo(0, chartCanvas.height - (dataPoints[0] / maxY) * (chartCanvas.height - 40));
+
+      for (let i = 1; i < dataPoints.length; i++) {
+        let x = i * stepX;
+        let y = chartCanvas.height - (dataPoints[i] / maxY) * (chartCanvas.height - 40);
+        cCtx.lineTo(x, y);
+      }
+
+      cCtx.strokeStyle = '#a855f7';
+      cCtx.lineWidth = 4;
+      cCtx.stroke();
+    }
+
+    /* ==========================================================================
+       7. PORTFOLIO FILTER & MODAL
+       ========================================================================== */
+    function filterPortfolio(cat) {
+      const cards = document.querySelectorAll('.project-card');
+      const btns = document.querySelectorAll('.filter-btn');
+
+      btns.forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+
+      cards.forEach(card => {
+        if (cat === 'all' || card.getAttribute('data-cat') === cat) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    function showModal(title, tag, desc) {
+      document.getElementById('modal-title').innerText = title;
+      document.getElementById('modal-tag').innerText = tag;
+      document.getElementById('modal-desc').innerText = desc;
+      document.getElementById('modal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modal').classList.remove('active');
+    }
+
+    /* ==========================================================================
+       8. AI CHATBOT SYSTEM
+       ========================================================================== */
+    function sendAiMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const container = document.getElementById('ai-messages');
+
+      // Add User Message
+      const uMsg = document.createElement('div');
+      uMsg.className = 'chat-msg user';
+      uMsg.innerText = text;
+      container.appendChild(uMsg);
+
+      input.value = '';
+      container.scrollTop = container.scrollHeight;
+
+      // Simulated AI Reply
+      setTimeout(() => {
+        const aiMsg = document.createElement('div');
+        aiMsg.className = 'chat-msg ai';
+        aiMsg.innerText = `[AURA Brain]: Я обработал ваш запрос "${text}". Наша система готова интегрировать данное решение в минимальные сроки. Вы можете рассчитать бюджет в вкладке Калькулятор.`;
+        container.appendChild(aiMsg);
+        container.scrollTop = container.scrollHeight;
+      }, 1000);
+    }
+
+    /* ==========================================================================
+       9. CALCULATOR ENGINE
+       ========================================================================== */
+    function recalcVal() {
+      const devs = parseInt(document.getElementById('devs-range').value);
+      const months = parseInt(document.getElementById('months-range').value);
+
+      document.getElementById('devs-val').innerText = devs + (devs > 4 ? ' инженеров' : ' инженера');
+      document.getElementById('months-val').innerText = months + (months > 4 ? ' месяцев' : ' месяца');
+
+      const total = devs * months * 2000;
+      document.getElementById('total-price').innerText = '$' + total.toLocaleString();
+    }
+
+    /* ==========================================================================
+       10. MULTILINGUAL DICTIONARY (RU / EN / DE)
+       ========================================================================== */
+    const languages = ['RU', 'EN', 'DE'];
+    let langIdx = 0;
+
+    const dict = {
+      EN: {
+        nav_home: 'Home', nav_dash: 'Dashboard', nav_portfolio: 'Portfolio',
+        nav_ai: 'AI Assistant', nav_tasks: 'Tasks', nav_calc: 'Calculator',
+        nav_contact: 'Contact', btn_start: 'Start Project',
+        hero_btn1: 'Explore Cases', hero_btn2: 'Open Dashboard'
+      },
+      RU: {
+        nav_home: 'Главная', nav_dash: 'Дашборд', nav_portfolio: 'Портфолио',
+        nav_ai: 'AI Ассистент', nav_tasks: 'Задачи', nav_calc: 'Калькулятор',
+        nav_contact: 'Контакты', btn_start: 'Старт',
+        hero_btn1: 'Исследовать проекты', hero_btn2: 'Открыть Дашборд'
+      },
+      DE: {
+        nav_home: 'Startseite', nav_dash: 'Dashboard', nav_portfolio: 'Portfolio',
+        nav_ai: 'KI-Assistent', nav_tasks: 'Aufgaben', nav_calc: 'Rechner',
+        nav_contact: 'Kontakt', btn_start: 'Starten',
+        hero_btn1: 'Projekte Sehen', hero_btn2: 'Dashboard Öffnen'
+      }
+    };
+
+    function rotateLanguage() {
+      langIdx = (langIdx + 1) % languages.length;
+      const selectedLang = languages[langIdx];
+      document.getElementById('lang-btn').innerText = selectedLang;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[selectedLang] && dict[selectedLang][key]) {
+          el.innerText = dict[selectedLang][key];
+        }
+      });
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      alert('Заявка успешно принята! Менеджер свяжется с вами в течение 15 минут.');
+    }
+  </script>
+</body>
+</html>
